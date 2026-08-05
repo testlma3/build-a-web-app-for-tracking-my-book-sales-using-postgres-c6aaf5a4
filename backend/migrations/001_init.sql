@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS books (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  genre TEXT,
+  isbn TEXT,
+  list_price NUMERIC(10,2),
+  published_year INTEGER,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS sales (
+  id SERIAL PRIMARY KEY,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  quantity INTEGER NOT NULL DEFAULT 1,
+  sale_price NUMERIC(10,2) NOT NULL,
+  total_price NUMERIC(10,2) GENERATED ALWAYS AS (quantity * sale_price) STORED,
+  channel TEXT NOT NULL DEFAULT 'Other',
+  sale_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS royalties (
+  id SERIAL PRIMARY KEY,
+  book_id INTEGER NOT NULL REFERENCES books(id) ON DELETE CASCADE,
+  channel TEXT NOT NULL DEFAULT 'Other',
+  rate_percent NUMERIC(5,2) NOT NULL DEFAULT 10,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(book_id, channel)
+);
